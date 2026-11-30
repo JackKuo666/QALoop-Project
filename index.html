@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#102b2b">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23173f37'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='18' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E">
   <title>QALoop | Expert-Involved Data Production for Domain-Specific Question Answering</title>
-  <link rel="stylesheet" href="styles.css?v=20261130d">
+  <link rel="stylesheet" href="styles.css?v=20261130e">
 </head>
 <body>
   <header class="site-header">
@@ -48,13 +48,30 @@
   <script>
     document.querySelectorAll('.walkthrough-play').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var frame = document.createElement('iframe');
-        frame.src = 'https://www.youtube-nocookie.com/embed/ZxZCpcjOCXc?autoplay=1';
-        frame.title = 'QALoop system walkthrough';
-        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-        frame.allowFullscreen = true;
-        btn.parentNode.replaceChild(frame, btn);
+        var box = btn.parentNode;
+        box.setAttribute('data-state', 'checking');
+        btn.disabled = true;
+        reachable('https://www.youtube-nocookie.com/embed/ZxZCpcjOCXc').then(function (ok) {
+          box.removeAttribute('data-state');
+          if (ok) {
+            var frame = document.createElement('iframe');
+            frame.src = 'https://www.youtube-nocookie.com/embed/ZxZCpcjOCXc?autoplay=1';
+            frame.title = 'QALoop system walkthrough';
+            frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            frame.allowFullscreen = true;
+            box.replaceChild(frame, btn);
+          } else {
+            box.classList.add('is-fallback');
+            box.innerHTML = '<div class="fallback-inner"><p>This video cannot be played inside the page on your network.</p><a class="fallback-link" href="https://youtu.be/ZxZCpcjOCXc" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>';
+          }
+        });
       });
+      function reachable(url) {
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 5000);
+        return fetch(url, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: controller.signal })
+          .then(function () { clearTimeout(timer); return true; }, function () { clearTimeout(timer); return false; });
+      }
     });
   </script>
 </body></html>
